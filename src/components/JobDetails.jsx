@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
@@ -9,60 +9,27 @@ function JobDetails() {
   const { id } = useParams();
   const location = useLocation();
   const jobFromState = location.state?.job;
-  // Default job data if none provided
-  const defaultJob = {
-    id: 1,
-    title: 'Executive Chef',
-    company: 'Fine Dining Restaurant',
-    location: 'New York, NY',
-    salary: '$80,000 - $120,000',
-    type: 'Full-time',
-    posted: '2 days ago',
-    description: 'We are seeking an experienced Executive Chef to lead our kitchen team. Must have 10+ years of experience in fine dining.',
-    skills: ['Fine Dining', 'Menu Development', 'Team Leadership'],
-    fullDescription: `We are looking for a highly skilled and experienced Executive Chef to lead our kitchen operations at our prestigious fine dining restaurant. The ideal candidate will have a passion for culinary excellence and a proven track record in creating exceptional dining experiences.
+  
+  // If no job data provided, redirect to jobs page
+  useEffect(() => {
+    if (!jobFromState) {
+      navigate('/jobs');
+    }
+  }, [jobFromState, navigate]);
 
-As our Executive Chef, you will be responsible for overseeing all aspects of kitchen operations, including menu development, food preparation, staff management, and maintaining the highest standards of quality and presentation. You will work closely with the restaurant management team to ensure our guests receive an unforgettable dining experience.
+  if (!jobFromState) {
+    return (
+      <div className="job-details-page">
+        <Header />
+        <div className="container" style={{ padding: '40px 20px', textAlign: 'center' }}>
+          <p>Job not found. Redirecting...</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
-This is an excellent opportunity for a creative and driven culinary professional to make their mark in the fine dining industry.`,
-    requirements: [
-      'Minimum 10 years of experience in fine dining restaurants',
-      'Culinary degree or equivalent professional training',
-      'Strong leadership and team management skills',
-      'Excellent knowledge of French and modern cuisine techniques',
-      'Ability to create innovative and seasonal menus',
-      'Experience with inventory management and cost control',
-      'Strong communication and organizational skills',
-      'Ability to work in a fast-paced, high-pressure environment',
-      'Food safety certification (ServSafe or equivalent)',
-      'Flexibility to work evenings, weekends, and holidays'
-    ],
-    responsibilities: [
-      'Develop and execute seasonal menus that reflect our restaurant\'s vision',
-      'Oversee all kitchen operations and ensure consistency in food quality',
-      'Manage and train kitchen staff, including sous chefs, line cooks, and prep cooks',
-      'Maintain food safety and sanitation standards',
-      'Control food costs and manage inventory',
-      'Collaborate with suppliers to source high-quality ingredients',
-      'Participate in menu tastings and special events',
-      'Ensure compliance with health and safety regulations',
-      'Create and maintain kitchen schedules',
-      'Foster a positive and collaborative work environment'
-    ],
-    benefits: [
-      'Competitive salary with performance bonuses',
-      'Health, dental, and vision insurance',
-      'Paid time off and holidays',
-      'Professional development opportunities',
-      'Employee meal program',
-      '401(k) retirement plan',
-      'Opportunity to work with premium ingredients',
-      'Collaborative and supportive team environment'
-    ],
-    companyInfo: 'Fine Dining Restaurant is a Michelin-recognized establishment known for its innovative cuisine and exceptional service. We pride ourselves on using locally sourced, seasonal ingredients and creating memorable dining experiences for our guests.'
-  };
-
-  const jobData = jobFromState || defaultJob;
+  const jobData = jobFromState;
 
   return (
     <div className="job-details-page">
@@ -205,9 +172,7 @@ This is an excellent opportunity for a creative and driven culinary professional
             <div className="sidebar-card">
               <h3 className="sidebar-title">Similar Jobs</h3>
               <div className="similar-jobs">
-                <a href="#job1" className="similar-job-link">Sous Chef - Fine Dining</a>
-                <a href="#job2" className="similar-job-link">Head Chef - Upscale Restaurant</a>
-                <a href="#job3" className="similar-job-link">Chef de Cuisine - Michelin Star</a>
+                <p style={{ color: '#666', fontSize: '14px', margin: 0 }}>Similar jobs will appear here.</p>
               </div>
             </div>
           </div>

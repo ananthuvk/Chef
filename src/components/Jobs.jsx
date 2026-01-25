@@ -13,136 +13,7 @@ function Jobs() {
     navigate(`/jobs/${job.id}`, { state: { job } });
   };
 
-  const [jobs] = useState([
-    {
-      id: 1,
-      title: 'Executive Chef',
-      company: 'Fine Dining Restaurant',
-      location: 'New York, NY',
-      salary: '$80,000 - $120,000',
-      type: 'Full-time',
-      posted: '2 days ago',
-      description: 'We are seeking an experienced Executive Chef to lead our kitchen team. Must have 10+ years of experience in fine dining.',
-      skills: ['Fine Dining', 'Menu Development', 'Team Leadership'],
-      fullDescription: `We are looking for a highly skilled and experienced Executive Chef to lead our kitchen operations at our prestigious fine dining restaurant. The ideal candidate will have a passion for culinary excellence and a proven track record in creating exceptional dining experiences.
-
-As our Executive Chef, you will be responsible for overseeing all aspects of kitchen operations, including menu development, food preparation, staff management, and maintaining the highest standards of quality and presentation. You will work closely with the restaurant management team to ensure our guests receive an unforgettable dining experience.
-
-This is an excellent opportunity for a creative and driven culinary professional to make their mark in the fine dining industry.`,
-      requirements: [
-        'Minimum 10 years of experience in fine dining restaurants',
-        'Culinary degree or equivalent professional training',
-        'Strong leadership and team management skills',
-        'Excellent knowledge of French and modern cuisine techniques',
-        'Ability to create innovative and seasonal menus',
-        'Experience with inventory management and cost control',
-        'Strong communication and organizational skills',
-        'Ability to work in a fast-paced, high-pressure environment',
-        'Food safety certification (ServSafe or equivalent)',
-        'Flexibility to work evenings, weekends, and holidays'
-      ],
-      responsibilities: [
-        'Develop and execute seasonal menus that reflect our restaurant\'s vision',
-        'Oversee all kitchen operations and ensure consistency in food quality',
-        'Manage and train kitchen staff, including sous chefs, line cooks, and prep cooks',
-        'Maintain food safety and sanitation standards',
-        'Control food costs and manage inventory',
-        'Collaborate with suppliers to source high-quality ingredients',
-        'Participate in menu tastings and special events',
-        'Ensure compliance with health and safety regulations',
-        'Create and maintain kitchen schedules',
-        'Foster a positive and collaborative work environment'
-      ],
-      benefits: [
-        'Competitive salary with performance bonuses',
-        'Health, dental, and vision insurance',
-        'Paid time off and holidays',
-        'Professional development opportunities',
-        'Employee meal program',
-        '401(k) retirement plan',
-        'Opportunity to work with premium ingredients',
-        'Collaborative and supportive team environment'
-      ],
-      companyInfo: 'Fine Dining Restaurant is a Michelin-recognized establishment known for its innovative cuisine and exceptional service. We pride ourselves on using locally sourced, seasonal ingredients and creating memorable dining experiences for our guests.'
-    },
-    {
-      id: 2,
-      title: 'Sous Chef',
-      company: 'Modern Bistro',
-      location: 'Los Angeles, CA',
-      salary: '$50,000 - $70,000',
-      type: 'Full-time',
-      posted: '1 day ago',
-      description: 'Join our dynamic team as a Sous Chef. Experience with French cuisine preferred.',
-      skills: ['French Cuisine', 'Kitchen Management']
-    },
-    {
-      id: 3,
-      title: 'Pastry Chef',
-      company: 'Artisan Bakery',
-      location: 'San Francisco, CA',
-      salary: '$45,000 - $65,000',
-      type: 'Full-time',
-      posted: '3 days ago',
-      description: 'Looking for a creative Pastry Chef to design and create beautiful desserts and pastries.',
-      skills: ['Pastry', 'Dessert Design', 'Baking']
-    },
-    {
-      id: 4,
-      title: 'Line Cook',
-      company: 'Casual Dining Chain',
-      location: 'Chicago, IL',
-      salary: '$35,000 - $45,000',
-      type: 'Full-time',
-      posted: '5 days ago',
-      description: 'Fast-paced kitchen environment seeking experienced Line Cook. Great opportunity for growth.',
-      skills: ['Line Cooking', 'Fast-paced Environment']
-    },
-    {
-      id: 5,
-      title: 'Head Chef',
-      company: 'Upscale Hotel',
-      location: 'Miami, FL',
-      salary: '$70,000 - $100,000',
-      type: 'Full-time',
-      posted: '1 week ago',
-      description: 'Luxury hotel seeking Head Chef to oversee multiple restaurant concepts.',
-      skills: ['Hotel Management', 'Multi-concept', 'Fine Dining']
-    },
-    {
-      id: 6,
-      title: 'Private Chef',
-      company: 'Private Residence',
-      location: 'Beverly Hills, CA',
-      salary: '$60,000 - $90,000',
-      type: 'Full-time',
-      posted: '4 days ago',
-      description: 'Private family seeking experienced Private Chef for daily meal preparation and special events.',
-      skills: ['Private Dining', 'Event Planning', 'Menu Planning']
-    },
-    {
-      id: 7,
-      title: 'Catering Chef',
-      company: 'Event Catering Co.',
-      location: 'Austin, TX',
-      salary: '$40,000 - $60,000',
-      type: 'Full-time',
-      posted: '6 days ago',
-      description: 'Catering company looking for a Chef to lead event catering operations.',
-      skills: ['Catering', 'Event Management', 'Large Scale Cooking']
-    },
-    {
-      id: 8,
-      title: 'Chef de Cuisine',
-      company: 'Michelin Star Restaurant',
-      location: 'New York, NY',
-      salary: '$90,000 - $130,000',
-      type: 'Full-time',
-      posted: '2 days ago',
-      description: 'Prestigious Michelin-starred restaurant seeking Chef de Cuisine with exceptional culinary skills.',
-      skills: ['Michelin Experience', 'Fine Dining', 'Culinary Innovation']
-    }
-  ]);
+  const [jobs] = useState([]);
 
   return (
     <>
@@ -184,6 +55,11 @@ This is an excellent opportunity for a creative and driven culinary professional
         </div>
 
         <div className={`jobs-content ${viewMode}`}>
+          {jobs.length === 0 && (
+            <div className="jobs-empty">
+              <p>No jobs available yet. Check back later or post a job if you&apos;re an employer.</p>
+            </div>
+          )}
           {jobs.map(job => (
             <div 
               key={job.id} 

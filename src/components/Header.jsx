@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import LoginService from '../core/service/LoginService';
+import { getRefreshToken, getStoredUser, STORAGE_KEYS } from '../core/utils/tokenStorage';
+import { showErrorToastFromError } from '../core/utils/toast';
 import logo from '../assets/images/CHEF_FINDER.png';
 import './Header.css';
 
@@ -14,32 +17,21 @@ function Header() {
   const currentPage = location.pathname === '/' ? 'home' : location.pathname.replace('/', '');
 
   useEffect(() => {
-    // Check if user is signed in from localStorage
-    const signedIn = localStorage.getItem('isSignedIn') === 'true';
-    const storedUserType = localStorage.getItem('userType');
+    const signedIn = localStorage.getItem(STORAGE_KEYS.IS_SIGNED_IN) === 'true';
+    const storedUserType = localStorage.getItem(STORAGE_KEYS.USER_TYPE);
     setIsSignedIn(signedIn);
     setUserType(storedUserType);
-    
-    // Get user data from localStorage or use defaults
+
     if (signedIn) {
-      const storedUserData = localStorage.getItem('userData');
-      if (storedUserData) {
-        setUserData(JSON.parse(storedUserData));
+      const stored = getStoredUser();
+      if (stored) {
+        setUserData({
+          name: stored.name || `${stored.firstName || ''} ${stored.lastName || ''}`.trim() || 'User',
+          email: stored.email,
+          profileImage: null
+        });
       } else {
-        // Default user data based on type
-        const defaultData = storedUserType === 'employer' 
-          ? {
-              name: 'Restaurant Owner',
-              email: 'employer@cheffinder.com',
-              profileImage: null
-            }
-          : {
-              name: 'Michael Johnson',
-              email: 'chef@cheffinder.com',
-              profileImage: null
-            };
-        setUserData(defaultData);
-        localStorage.setItem('userData', JSON.stringify(defaultData));
+        setUserData({ name: 'User', email: '', profileImage: null });
       }
     }
   }, [location]);
@@ -61,14 +53,27 @@ function Header() {
     };
   }, [showDropdown]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('isSignedIn');
-    localStorage.removeItem('userType');
-    localStorage.removeItem('userData');
+  const clearAndRedirect = () => {
+    localStorage.clear();
     setIsSignedIn(false);
     setUserData(null);
+    setUserType(null);
+    navigate('/signin');
+  };
+
+  const handleLogout = async () => {
     setShowDropdown(false);
-    navigate('/');
+    const refreshToken = getRefreshToken();
+
+    try {
+      if (refreshToken) {
+        await LoginService.logout(refreshToken);
+      }
+      clearAndRedirect();
+    } catch (error) {
+      showErrorToastFromError(error, 'Logout request failed.');
+      clearAndRedirect();
+    }
   };
 
   const handleProfileClick = () => {
