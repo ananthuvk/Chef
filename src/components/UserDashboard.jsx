@@ -27,22 +27,18 @@ function UserDashboard() {
   }, [navigate, searchParams]);
   
   const [user, setUser] = useState({
-    name: 'Michael Johnson',
-    email: 'michael.johnson@example.com',
-    phone: '+1 (555) 123-4567',
-    role: 'Graphic Design | Product Design | lead UI/UX Design | HFI-CUA',
-    location: 'New York, NY',
-    bio: 'Experienced UI/UX Designer with a passion for creating intuitive and beautiful user experiences. Specialized in product design and user research. Over 8 years of experience working with startups and Fortune 500 companies to create user-centered designs that drive business results.',
-    experience: '8+ years',
-    skills: ['UI/UX Design', 'Product Design', 'User Research', 'Prototyping', 'Figma', 'Adobe XD', 'Sketch', 'InVision', 'HTML/CSS', 'JavaScript'],
-    education: 'Bachelor of Fine Arts in Graphic Design - New York University (2015)',
-    certifications: [
-      { name: 'Certified Usability Analyst (CUA)', issuer: 'Human Factors International', year: '2020' },
-      { name: 'Google UX Design Certificate', issuer: 'Google', year: '2021' },
-      { name: 'Interaction Design Foundation', issuer: 'IDF', year: '2022' }
-    ],
-    profileImage: null, // You can add profile image later
-    resume: 'resume.pdf' // Dummy resume file name
+    name: '',
+    email: '',
+    phone: '',
+    role: '',
+    location: '',
+    bio: '',
+    experience: '',
+    skills: [],
+    education: '',
+    certifications: [],
+    profileImage: null,
+    resume: null
   });
 
   const [resumeFile, setResumeFile] = useState(null);
@@ -57,118 +53,9 @@ function UserDashboard() {
     }
   }, []);
 
-  const topJobPicks = [
-    {
-      id: 1,
-      title: 'Senior UX Designer - Contract',
-      company: 'Korn Ferry',
-      location: 'India (Remote)',
-      status: 'Actively reviewing applicants',
-      tags: ['Promoted', 'Easy Apply'],
-      posted: '2 days ago'
-    },
-    {
-      id: 2,
-      title: 'User Interface Designer',
-      company: 'Kovaion Consulting',
-      location: 'Coimbatore (On-site)',
-      status: 'Actively reviewing applicants',
-      tags: ['Promoted', 'Easy Apply'],
-      posted: '1 day ago'
-    },
-    {
-      id: 3,
-      title: 'Principal UX Designer-Remote',
-      company: 'Cimpress',
-      location: 'Bengaluru (Remote)',
-      status: 'Actively reviewing applicants',
-      tags: ['Promoted', 'Easy Apply'],
-      posted: '3 days ago'
-    }
-  ];
-
-  const companies = [
-    {
-      id: 1,
-      name: 'Omnicom Global Solutions',
-      logo: 'OGS',
-      badge: "We're Proud to be Great Place to Work Certified!",
-      employees: '1001-5000 employees',
-      location: 'Greater Coimbatore Area',
-      alumni: '2 school alumni work here'
-    },
-    {
-      id: 2,
-      name: 'Toppan Merrill',
-      logo: 'TOPPAN MERRILL',
-      employees: '1001-5000 employees',
-      location: 'Greater Coimbatore Area',
-      alumni: '23 school alumni work here'
-    },
-    {
-      id: 3,
-      name: 'Quinn',
-      logo: 'Q',
-      tagline: 'INTRODUCING Quinn Advancing business. Expanding possible.',
-      employees: '1001-5000 employees',
-      location: 'Greater Coimbatore Area'
-    },
-    {
-      id: 4,
-      name: 'Thoughtv',
-      logo: '/tw',
-      employees: '10001+ employees',
-      location: 'Greater Coimbatore Area'
-    }
-  ];
-
-  // My Jobs List - saved and applied jobs
-  const myJobs = [
-    {
-      id: 1,
-      title: 'Executive Chef',
-      company: 'Fine Dining Restaurant',
-      location: 'New York, NY',
-      salary: '$80,000 - $120,000',
-      type: 'Full-time',
-      posted: '2 days ago',
-      status: 'Applied',
-      appliedDate: '1 day ago'
-    },
-    {
-      id: 2,
-      title: 'Sous Chef',
-      company: 'Modern Bistro',
-      location: 'Los Angeles, CA',
-      salary: '$50,000 - $70,000',
-      type: 'Full-time',
-      posted: '1 day ago',
-      status: 'Saved',
-      savedDate: '2 days ago'
-    },
-    {
-      id: 3,
-      title: 'Pastry Chef',
-      company: 'Artisan Bakery',
-      location: 'San Francisco, CA',
-      salary: '$45,000 - $65,000',
-      type: 'Full-time',
-      posted: '3 days ago',
-      status: 'Applied',
-      appliedDate: '2 days ago'
-    },
-    {
-      id: 4,
-      title: 'Head Chef',
-      company: 'Upscale Hotel',
-      location: 'Miami, FL',
-      salary: '$70,000 - $100,000',
-      type: 'Full-time',
-      posted: '1 week ago',
-      status: 'Saved',
-      savedDate: '5 days ago'
-    }
-  ];
+  const topJobPicks = [];
+  const companies = [];
+  const myJobs = [];
 
   const handleDismissJob = (jobId) => {
     // Handle job dismissal
@@ -260,7 +147,7 @@ function UserDashboard() {
                   <img src={user.profileImage} alt={user.name} />
                 ) : (
                   <div className="user-profile-avatar">
-                    {user.name.charAt(0).toUpperCase()}
+                    {(user.name || 'User').charAt(0).toUpperCase()}
                   </div>
                 )}
               </div>
@@ -328,6 +215,9 @@ function UserDashboard() {
                   </div>
 
                   <div className="job-picks-list">
+                    {topJobPicks.length === 0 && (
+                      <p className="section-empty">No job recommendations yet. Browse jobs to get personalized picks.</p>
+                    )}
                     {topJobPicks.map(job => (
                       <div key={job.id} className="job-pick-card">
                         <button 
@@ -382,6 +272,9 @@ function UserDashboard() {
                     </button>
                     
                     <div className="companies-list">
+                      {companies.length === 0 && (
+                        <p className="section-empty">No companies to display yet.</p>
+                      )}
                       {companies.map(company => (
                         <div key={company.id} className="company-card">
                           <div className="company-logo">
@@ -569,7 +462,7 @@ function UserDashboard() {
                       {user.profileImage ? (
                         <img src={user.profileImage} alt={user.name} />
                       ) : (
-                        <span>{user.name.charAt(0).toUpperCase()}</span>
+                        <span>{(user.name || 'User').charAt(0).toUpperCase()}</span>
                       )}
                     </div>
                     <div className="profile-header-info">

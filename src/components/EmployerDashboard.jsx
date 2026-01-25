@@ -9,91 +9,16 @@ function EmployerDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
 
   const stats = {
-    totalJobs: 12,
-    activeJobs: 8,
-    totalApplications: 45,
-    pendingApplications: 12,
-    interviews: 5,
-    hired: 3
+    totalJobs: 0,
+    activeJobs: 0,
+    totalApplications: 0,
+    pendingApplications: 0,
+    interviews: 0,
+    hired: 0
   };
 
-  const recentJobs = [
-    {
-      id: 1,
-      title: 'Executive Chef',
-      status: 'Active',
-      applications: 8,
-      views: 156,
-      posted: '2 days ago',
-      location: 'New York, NY'
-    },
-    {
-      id: 2,
-      title: 'Sous Chef',
-      status: 'Active',
-      applications: 5,
-      views: 98,
-      posted: '5 days ago',
-      location: 'Los Angeles, CA'
-    },
-    {
-      id: 3,
-      title: 'Pastry Chef',
-      status: 'Draft',
-      applications: 0,
-      views: 0,
-      posted: 'Not posted',
-      location: 'San Francisco, CA'
-    },
-    {
-      id: 4,
-      title: 'Line Cook',
-      status: 'Closed',
-      applications: 15,
-      views: 234,
-      posted: '2 weeks ago',
-      location: 'Chicago, IL'
-    }
-  ];
-
-  const recentApplications = [
-    {
-      id: 1,
-      candidateName: 'John Smith',
-      jobTitle: 'Executive Chef',
-      appliedDate: '2 days ago',
-      status: 'New',
-      experience: '12 years',
-      location: 'New York, NY'
-    },
-    {
-      id: 2,
-      candidateName: 'Sarah Johnson',
-      jobTitle: 'Sous Chef',
-      appliedDate: '3 days ago',
-      status: 'Reviewing',
-      experience: '8 years',
-      location: 'Los Angeles, CA'
-    },
-    {
-      id: 3,
-      candidateName: 'Michael Brown',
-      jobTitle: 'Executive Chef',
-      appliedDate: '4 days ago',
-      status: 'Interview Scheduled',
-      experience: '15 years',
-      location: 'New York, NY'
-    },
-    {
-      id: 4,
-      candidateName: 'Emily Davis',
-      jobTitle: 'Line Cook',
-      appliedDate: '1 week ago',
-      status: 'Hired',
-      experience: '3 years',
-      location: 'Chicago, IL'
-    }
-  ];
+  const recentJobs = [];
+  const recentApplications = [];
 
   const StatCard = ({ icon, value, label, color }) => (
     <div className="stat-card">
@@ -215,6 +140,11 @@ function EmployerDashboard() {
                       </tr>
                     </thead>
                     <tbody>
+                      {recentJobs.length === 0 && (
+                        <tr>
+                          <td colSpan="7" className="table-empty">No job postings yet. Post your first job to get started.</td>
+                        </tr>
+                      )}
                       {recentJobs.map(job => (
                         <tr key={job.id}>
                           <td>
@@ -252,6 +182,9 @@ function EmployerDashboard() {
                   </button>
                 </div>
                 <div className="applications-list">
+                  {recentApplications.length === 0 && (
+                    <p className="section-empty">No applications yet. Applications will appear here once candidates apply to your jobs.</p>
+                  )}
                   {recentApplications.map(application => (
                     <div key={application.id} className="application-card">
                       <div className="application-header">
@@ -311,6 +244,13 @@ function EmployerDashboard() {
                   </tr>
                 </thead>
                 <tbody>
+                  {recentJobs.length === 0 && (
+                    <tr>
+                      <td colSpan="7" style={{ textAlign: 'center', padding: '32px', color: '#666' }}>
+                        No jobs posted yet. Post your first job to get started.
+                      </td>
+                    </tr>
+                  )}
                   {recentJobs.map(job => (
                     <tr key={job.id}>
                       <td>
@@ -355,6 +295,9 @@ function EmployerDashboard() {
               </div>
             </div>
             <div className="applications-list">
+              {recentApplications.length === 0 && (
+                <p className="section-empty">No applications yet. Applications will appear here once candidates apply to your jobs.</p>
+              )}
               {recentApplications.map(application => (
                 <div key={application.id} className="application-card">
                   <div className="application-header">
@@ -394,23 +337,23 @@ function EmployerDashboard() {
               <div className="settings-form">
                 <div className="form-group">
                   <label className="form-label">Company Name</label>
-                  <input type="text" className="form-input" defaultValue="Fine Dining Restaurant" />
+                  <input type="text" className="form-input" />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Email</label>
-                  <input type="email" className="form-input" defaultValue="contact@restaurant.com" />
+                  <input type="email" className="form-input" />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Phone</label>
-                  <input type="tel" className="form-input" defaultValue="+1 (555) 123-4567" />
+                  <input type="tel" className="form-input" />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Company Website</label>
-                  <input type="url" className="form-input" defaultValue="https://www.restaurant.com" />
+                  <input type="url" className="form-input" />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Company Description</label>
-                  <textarea className="form-textarea" rows="4" defaultValue="Award-winning fine dining restaurant..."></textarea>
+                  <textarea className="form-textarea" rows="4"></textarea>
                 </div>
                 <button className="btn-primary">Save Changes</button>
               </div>

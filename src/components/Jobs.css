@@ -82,6 +82,21 @@
   grid-template-columns: 1fr;
 }
 
+.jobs-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 48px 24px;
+  color: #666;
+  font-size: 16px;
+  background-color: #fafafa;
+  border-radius: 8px;
+  border: 1px dashed #e0e0e0;
+}
+
+.jobs-empty p {
+  margin: 0;
+}
+
 .job-card {
   background-color: white;
   border: 1px solid #e0e0e0;

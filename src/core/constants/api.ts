@@ -25,7 +25,13 @@ export const BASE_URL = apiBaseUrl || '';
 
 const API_ROUTES = {
   REGISTER: {
-    REGISTER: API_PATH + "public/register"
+    REGISTER: API_PATH + "public/register",
+    REGISTER_RESTAURANT: API_PATH + "public/register-restaurant"
+  },
+  AUTH: {
+    LOGIN: API_PATH + "auth/login",
+    REFRESH: API_PATH + "auth/refresh",
+    LOGOUT: API_PATH + "auth/logout"
   },
 };
 

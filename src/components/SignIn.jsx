@@ -1,70 +1,90 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import LoginService from '../core/service/LoginService';
+import { showSuccessToast, showErrorToastFromError } from '../core/utils/toast';
+import { storeAuthData, STORAGE_KEYS } from '../core/utils/tokenStorage';
 import Header from './Header.jsx';
 import Footer from './Footer.jsx';
 import './SignIn.css';
 
 function SignIn() {
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [userType, setUserType] = useState('chef'); // 'chef' or 'employer'
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Demo login credentials
-  const demoCredentials = {
-    employer: [
-      'employer@cheffinder.com',
-      'employer@demo.com',
-      'restaurant@demo.com',
-      'demo@employer.com'
-    ],
-    chef: [
-      'chef@cheffinder.com',
-      'chef@demo.com',
-      'demo@chef.com'
-    ]
-  };
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Check for demo credentials
-    const emailLower = email.toLowerCase().trim();
-    const isDemoEmployer = demoCredentials.employer.includes(emailLower);
-    const isDemoChef = demoCredentials.chef.includes(emailLower);
-    
-    // Prepare user data
-    const userData = {
-      name: emailLower.includes('employer') ? 'Restaurant Owner' : 'Michael Johnson',
-      email: emailLower,
-      profileImage: null
-    };
+    // Validate inputs
+    if (!email.trim() || !password.trim()) {
+      showErrorToastFromError({ message: 'Please enter both email and password' });
+      return;
+    }
 
-    // If user selected employer type or used demo employer email
-    if (userType === 'employer' || isDemoEmployer) {
-      // Store sign-in state
-      localStorage.setItem('isSignedIn', 'true');
-      localStorage.setItem('userType', 'employer');
-      localStorage.setItem('userData', JSON.stringify(userData));
-      navigate('/employer-dashboard');
-    } else if (isDemoChef || userType === 'chef') {
-      // Regular chef sign in - redirect to user dashboard
-      localStorage.setItem('isSignedIn', 'true');
-      localStorage.setItem('userType', 'chef');
-      localStorage.setItem('userData', JSON.stringify(userData));
-      navigate('/user-dashboard');
-    } else {
-      // Default: redirect based on user type selection
-      if (userType === 'employer') {
-        localStorage.setItem('isSignedIn', 'true');
-        localStorage.setItem('userType', 'employer');
-        localStorage.setItem('userData', JSON.stringify(userData));
-        navigate('/employer-dashboard');
+    setIsLoading(true);
+
+    try {
+      // Call login API
+      const response = await LoginService.login({
+        email: email.trim(),
+        password: password
+      });
+
+      // Check if login was successful
+      if (response.data?.success && response.data?.data) {
+        const { access_token, refresh_token, expires_in, refresh_expires_in, token_type, user } = response.data.data;
+
+        // Prepare user data
+        const userData = {
+          id: user.id,
+          email: user.email,
+          firstName: user.firstName,
+          lastName: user.lastName,
+          name: `${user.firstName} ${user.lastName}`,
+          keycloakGlobalRole: user.keycloakGlobalRole,
+          isActive: user.isActive,
+          lastLoginAt: user.lastLoginAt,
+          company: user.company,
+          companyRole: user.companyRole
+        };
+
+        // Store auth data using centralized utility
+        storeAuthData({
+          access_token,
+          refresh_token,
+          token_type,
+          expires_in,
+          refresh_expires_in,
+          user: userData,
+          companyRole: user.companyRole
+        });
+
+        // Determine user type based on company presence
+        // If user has a company, they are an employer; otherwise, they are a chef
+        const determinedUserType = user.company ? 'employer' : 'chef';
+        localStorage.setItem(STORAGE_KEYS.USER_TYPE, determinedUserType);
+
+        // Show success message
+        showSuccessToast(response.data.message || 'Login successful');
+
+        // Navigate based on user type
+        if (determinedUserType === 'employer') {
+          navigate('/employer-dashboard');
+        } else {
+          navigate('/user-dashboard');
+        }
       } else {
-        localStorage.setItem('isSignedIn', 'true');
-        localStorage.setItem('userType', 'chef');
-        localStorage.setItem('userData', JSON.stringify(userData));
-        navigate('/user-dashboard');
+        // Handle unsuccessful response
+        const errorMessage = response.data?.message || 'Login failed. Please try again.';
+        showErrorToastFromError({ message: errorMessage });
       }
+    } catch (error) {
+      // Handle API error
+      showErrorToastFromError(error, 'Failed to login. Please check your credentials and try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -90,22 +110,7 @@ function SignIn() {
                 className="social-btn google-btn"
                 onClick={(e) => {
                   e.preventDefault();
-                  const userData = {
-                    name: userType === 'employer' ? 'Restaurant Owner' : 'Michael Johnson',
-                    email: 'user@example.com',
-                    profileImage: null
-                  };
-                  if (userType === 'employer') {
-                    localStorage.setItem('isSignedIn', 'true');
-                    localStorage.setItem('userType', 'employer');
-                    localStorage.setItem('userData', JSON.stringify(userData));
-                    navigate('/employer-dashboard');
-                  } else {
-                    localStorage.setItem('isSignedIn', 'true');
-                    localStorage.setItem('userType', 'chef');
-                    localStorage.setItem('userData', JSON.stringify(userData));
-                    navigate('/user-dashboard');
-                  }
+                  showSuccessToast('Social login coming soon.');
                 }}
               >
                 <svg className="google-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -121,22 +126,7 @@ function SignIn() {
                 className="social-btn apple-btn"
                 onClick={(e) => {
                   e.preventDefault();
-                  const userData = {
-                    name: userType === 'employer' ? 'Restaurant Owner' : 'Michael Johnson',
-                    email: 'user@example.com',
-                    profileImage: null
-                  };
-                  if (userType === 'employer') {
-                    localStorage.setItem('isSignedIn', 'true');
-                    localStorage.setItem('userType', 'employer');
-                    localStorage.setItem('userData', JSON.stringify(userData));
-                    navigate('/employer-dashboard');
-                  } else {
-                    localStorage.setItem('isSignedIn', 'true');
-                    localStorage.setItem('userType', 'chef');
-                    localStorage.setItem('userData', JSON.stringify(userData));
-                    navigate('/user-dashboard');
-                  }
+                  showSuccessToast('Social login coming soon.');
                 }}
               >
                 <svg className="apple-icon" width="20" height="20" viewBox="0 0 24 24" fill="#000000">
@@ -178,33 +168,42 @@ function SignIn() {
 
             <form className="signin-form" onSubmit={handleSubmit}>
               <label htmlFor="email" className="signin-label">
-                Email address or phone number *
+                Email address *
               </label>
               <input
-                type="text"
+                type="email"
                 id="email"
                 className="signin-input"
-                placeholder="youremail@email.com or 9876543210"
+                placeholder="youremail@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                disabled={isLoading}
               />
               
-              <button type="submit" className="signin-continue-btn">
-                Continue
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ marginLeft: '8px' }}>
-                  <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
+              <label htmlFor="password" className="signin-label" style={{ marginTop: '16px' }}>
+                Password *
+              </label>
+              <input
+                type="password"
+                id="password"
+                className="signin-input"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+              
+              <button type="submit" className="signin-continue-btn" disabled={isLoading}>
+                {isLoading ? 'Signing in...' : 'Sign In'}
+                {!isLoading && (
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style={{ marginLeft: '8px' }}>
+                    <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                )}
               </button>
             </form>
-
-            <div className="signin-demo-info">
-              <p className="demo-title">Demo Login:</p>
-              <p className="demo-text">
-                <strong>Employer:</strong> employer@cheffinder.com or employer@demo.com<br/>
-                <strong>Chef:</strong> chef@cheffinder.com or chef@demo.com
-              </p>
-            </div>
 
             <div className="signin-register-link">
               <p>
